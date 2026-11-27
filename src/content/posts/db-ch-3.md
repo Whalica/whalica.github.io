@@ -4,11 +4,11 @@ description: "按教材节次系统梳理 SQL：概述与组成、数据定义�
 pubDate: 2026-11-27
 category: "学习与研究"
 tags:
-  - 数据库系统
-  - 数据库原理
-  - SQL
-  - 数据查询
-  - 视图
+ - 数据库系统
+ - 数据库原理
+ - SQL
+ - 数据查询
+ - 视图
 featured: false
 draft: false
 demo: false
@@ -62,8 +62,7 @@ SQL 的地位可以用一句话说明：**它是关系模型与用户之间的�
 | 空值处理 | 三值逻辑、`IS NULL` | ★★★★★ |
 | 视图 | 虚表、可更新条件、四作用 | ★★★★☆ |
 
-$$
-\boxed{\text{定义}\ \to\ \text{查询}\ \to\ \text{更新}\ \to\ \text{视图}}$$
+**定义 → 查询 → 更新 → 视图**
 
 ---
 
@@ -89,9 +88,7 @@ SQL（Structured Query Language，结构化查询语言）源于 IBM 的 SEQUEL�
 
 第 3 条有一个重要推论，叫做 **SQL 的封闭性**：
 
-$$
-\boxed{\text{查询结果仍是关系（表）}\ \Rightarrow\ \text{可嵌套、可建视图、可插入}}
-$$
+**查询结果仍是关系（表） ⇒ 可嵌套、可建视图、可插入**
 
 这也是「视图是虚表」「子查询是临时表」能够成立的根本原因。
 
@@ -127,13 +124,13 @@ SQL 是三级模式结构的**具体落地**：
 
 ```sql
 Student(Sno, Sname, Ssex, Sage, Sdept)
-        -- 学号、姓名、性别、年龄、所在系
+ -- 学号、姓名、性别、年龄、所在系
 
 Course(Cno, Cname, Cpno, Ccredit)
-        -- 课程号、课程名、先修课号、学分
+ -- 课程号、课程名、先修课号、学分
 
 SC(Sno, Cno, Grade)
-        -- 学号、课程号、成绩
+ -- 学号、课程号、成绩
 ```
 
 **三条语义约束**：
@@ -150,9 +147,9 @@ SC(Sno, Cno, Grade)
 ### 3.1 模式的定义与删除
 
 ```sql
-CREATE SCHEMA "S-T" AUTHORIZATION ZhangSan;   -- 建模式并指定属主
-DROP SCHEMA "S-T" CASCADE;                     -- 级联删除（连同其中对象）
-DROP SCHEMA "S-T" RESTRICT;                    -- 限制删除（有对象则拒绝）
+CREATE SCHEMA "S-T" AUTHORIZATION ZhangSan; -- 建模式并指定属主
+DROP SCHEMA "S-T" CASCADE; -- 级联删除（连同其中对象）
+DROP SCHEMA "S-T" RESTRICT; -- 限制删除（有对象则拒绝）
 ```
 
 `CASCADE` 与 `RESTRICT` 这一对在 SQL 里反复出现（删表、删列、删模式），规则统一：
@@ -166,12 +163,12 @@ DROP SCHEMA "S-T" RESTRICT;                    -- 限制删除（有对象则拒
 
 ```sql
 CREATE TABLE Student (
-    Sno    CHAR(9)  PRIMARY KEY,                    -- 主码
-    Sname  CHAR(20) NOT NULL,
-    Ssex   CHAR(2)  CHECK (Ssex IN ('男','女')),    -- 用户定义完整性
-    Sage   SMALLINT,
-    Sdept  CHAR(20),
-    UNIQUE (Sname)                                  -- 表级约束示例
+ Sno CHAR(9) PRIMARY KEY, -- 主码
+ Sname CHAR(20) NOT NULL,
+ Ssex CHAR(2) CHECK (Ssex IN ('男','女')), -- 用户定义完整性
+ Sage SMALLINT,
+ Sdept CHAR(20),
+ UNIQUE (Sname) -- 表级约束示例
 );
 ```
 
@@ -186,12 +183,12 @@ CREATE TABLE Student (
 
 ```sql
 CREATE TABLE SC (
-    Sno   CHAR(9),
-    Cno   CHAR(3),
-    Grade SMALLINT,
-    PRIMARY KEY (Sno, Cno),
-    FOREIGN KEY (Sno) REFERENCES Student(Sno),
-    FOREIGN KEY (Cno) REFERENCES Course(Cno)
+ Sno CHAR(9),
+ Cno CHAR(3),
+ Grade SMALLINT,
+ PRIMARY KEY (Sno, Cno),
+ FOREIGN KEY (Sno) REFERENCES Student(Sno),
+ FOREIGN KEY (Cno) REFERENCES Course(Cno)
 );
 ```
 
@@ -209,12 +206,12 @@ CREATE TABLE SC (
 **（4）修改表结构**
 
 ```sql
-ALTER TABLE Student ADD COLUMN Sbirth DATE;             -- 加列
-ALTER TABLE Student DROP COLUMN Sage;                  -- 删列（COLUMN 可省）
-ALTER TABLE Student MODIFY COLUMN Sage SMALLINT;       -- 改列类型（部分 DBMS 用 ALTER COLUMN）
+ALTER TABLE Student ADD COLUMN Sbirth DATE; -- 加列
+ALTER TABLE Student DROP COLUMN Sage; -- 删列（COLUMN 可省）
+ALTER TABLE Student MODIFY COLUMN Sage SMALLINT; -- 改列类型（部分 DBMS 用 ALTER COLUMN）
 ALTER TABLE SC ADD CONSTRAINT FK_SC_SNO
-      FOREIGN KEY (Sno) REFERENCES Student(Sno);       -- 加约束
-ALTER TABLE SC DROP CONSTRAINT FK_SC_SNO;              -- 删约束
+ FOREIGN KEY (Sno) REFERENCES Student(Sno); -- 加约束
+ALTER TABLE SC DROP CONSTRAINT FK_SC_SNO; -- 删约束
 ```
 
 > 关键区分：**`ALTER` 改结构，`UPDATE` 改数据**。看到「修改表结构」，答案只能是 `ALTER TABLE`。
@@ -222,8 +219,8 @@ ALTER TABLE SC DROP CONSTRAINT FK_SC_SNO;              -- 删约束
 **（5）删除表**
 
 ```sql
-DROP TABLE SC CASCADE;      -- 删除表，并删掉依赖它的对象
-DROP TABLE SC RESTRICT;     -- 若有视图/约束依赖它，则拒绝
+DROP TABLE SC CASCADE; -- 删除表，并删掉依赖它的对象
+DROP TABLE SC RESTRICT; -- 若有视图/约束依赖它，则拒绝
 ```
 
 **删除的范围**：`DROP TABLE` 删的是**表结构 + 数据 + 索引 + 触发器 + 依赖约束**，整张表消失；而 `DELETE FROM` 只删**行**，表结构保留。
@@ -256,7 +253,7 @@ DROP INDEX 索引名;
 数据字典是 DBMS 内部的一组**系统表**，记录：模式、表、视图、索引、约束、用户权限等定义信息。用户通过系统视图查询，例如：
 
 ```sql
-SELECT * FROM INFORMATION_SCHEMA.TABLES;    -- 标准写法
+SELECT * FROM INFORMATION_SCHEMA.TABLES; -- 标准写法
 ```
 
 ---
@@ -269,8 +266,8 @@ SELECT * FROM INFORMATION_SCHEMA.TABLES;    -- 标准写法
 
 ```sql
 SELECT [ALL | DISTINCT] 目标列表达式 [AS 别名], …
-FROM   表或视图
-[WHERE  条件]
+FROM 表或视图
+[WHERE 条件]
 [GROUP BY 列 [HAVING 条件]]
 [ORDER BY 列 [ASC | DESC]];
 ```
@@ -294,9 +291,9 @@ FROM   表或视图
 **（2）SELECT 子句的写法**
 
 ```sql
-SELECT Sname, 2026 - Sage AS 出生年份 FROM Student;   -- 表达式 + 别名
-SELECT DISTINCT Sdept FROM Student;                    -- 去重
-SELECT * FROM Student;                                 -- 全部列
+SELECT Sname, 2026 - Sage AS 出生年份 FROM Student; -- 表达式 + 别名
+SELECT DISTINCT Sdept FROM Student; -- 去重
+SELECT * FROM Student; -- 全部列
 ```
 
 - **`DISTINCT`**：去掉结果中的重复行，作用对象是**整行**（多列时是组合值）；
@@ -349,7 +346,7 @@ SELECT * FROM Student ORDER BY Sage DESC, Sname ASC;
 
 ```sql
 SELECT Cno, COUNT(*) AS 人数, AVG(Grade) AS 平均分
-FROM   SC
+FROM SC
 GROUP BY Cno
 HAVING AVG(Grade) >= 80;
 ```
@@ -367,12 +364,12 @@ HAVING AVG(Grade) >= 80;
 ```sql
 -- 等值连接（保留重复列）
 SELECT Student.*, SC.*
-FROM   Student, SC
-WHERE  Student.Sno = SC.Sno;
+FROM Student, SC
+WHERE Student.Sno = SC.Sno;
 
 -- 自然连接（去掉重复列）
 SELECT Sno, Sname, Cno, Grade
-FROM   Student NATURAL JOIN SC;
+FROM Student NATURAL JOIN SC;
 ```
 
 **（2）自身连接**
@@ -382,8 +379,8 @@ FROM   Student NATURAL JOIN SC;
 ```sql
 -- 查询每门课的间接先修课
 SELECT FIRST.Cno, SECOND.Cpno
-FROM   Course FIRST, Course SECOND
-WHERE  FIRST.Cpno = SECOND.Cno;
+FROM Course FIRST, Course SECOND
+WHERE FIRST.Cpno = SECOND.Cno;
 ```
 
 **（3）外连接**
@@ -391,7 +388,7 @@ WHERE  FIRST.Cpno = SECOND.Cno;
 ```sql
 -- 左外：保留所有学生，没选课的也列出
 SELECT Student.Sno, Sname, Cno, Grade
-FROM   Student LEFT OUTER JOIN SC ON Student.Sno = SC.Sno;
+FROM Student LEFT OUTER JOIN SC ON Student.Sno = SC.Sno;
 ```
 
 | 类型 | 保留谁 | 不匹配时 |
@@ -408,15 +405,15 @@ FROM   Student LEFT OUTER JOIN SC ON Student.Sno = SC.Sno;
 
 ```sql
 SELECT S.Sname
-FROM   Student S, SC, Course C
-WHERE  S.Sno = SC.Sno AND SC.Cno = C.Cno
-  AND  C.Cname = '数据库' AND S.Ssex = '女';
+FROM Student S, SC, Course C
+WHERE S.Sno = SC.Sno AND SC.Cno = C.Cno
+ AND C.Cname = '数据库' AND S.Ssex = '女';
 ```
 
 **（5）`FROM` 多表没有条件会怎样**
 
 ```sql
-SELECT * FROM Student, SC;    -- 笛卡儿积：|Student| × |SC| 行
+SELECT * FROM Student, SC; -- 笛卡儿积：|Student| × |SC| 行
 ```
 
 系统先做**笛卡儿积**，再由 `WHERE` 筛成连接。所以**漏写连接条件是初学者最严重的性能事故**——结果会按规模相乘爆炸。
@@ -477,10 +474,10 @@ WHERE EXISTS (SELECT * FROM SC WHERE SC.Sno = S.Sno AND SC.Cno = '1');
 -- 选修了全部课程的学生
 SELECT Sname FROM Student S
 WHERE NOT EXISTS (
-        SELECT * FROM Course C
-        WHERE NOT EXISTS (
-                SELECT * FROM SC
-                WHERE SC.Sno = S.Sno AND SC.Cno = C.Cno));
+ SELECT * FROM Course C
+ WHERE NOT EXISTS (
+ SELECT * FROM SC
+ WHERE SC.Sno = S.Sno AND SC.Cno = C.Cno));
 ```
 
 读法：「不存在一门课，他不存在选课记录」=「所有课他都选了」。
@@ -508,7 +505,7 @@ UNION
 
 ```sql
 SELECT Sdept, 平均年龄
-FROM  (SELECT Sdept, AVG(Sage) AS 平均年龄 FROM Student GROUP BY Sdept) AS T
+FROM (SELECT Sdept, AVG(Sage) AS 平均年龄 FROM Student GROUP BY Sdept) AS T
 WHERE 平均年龄 > 20;
 ```
 
@@ -518,8 +515,8 @@ WHERE 平均年龄 > 20;
 
 ```sql
 SELECT [ALL|DISTINCT] <目标列表达式> [别名], …
-FROM   <表名或视图名> [别名], … | (<SELECT 语句>) [AS 别名]
-[WHERE  <条件表达式>]
+FROM <表名或视图名> [别名], … | (<SELECT 语句>) [AS 别名]
+[WHERE <条件表达式>]
 [GROUP BY <列名> [HAVING <条件表达式>]]
 [ORDER BY <列名> [ASC|DESC]];
 ```
@@ -551,8 +548,8 @@ SELECT Sdept, AVG(Sage) FROM Student GROUP BY Sdept;
 ### 5.2 修改
 
 ```sql
-UPDATE Student SET Sage = Sage + 1;                       -- 全表
-UPDATE Student SET Sage = 22 WHERE Sno = '98030101';      -- 按条件
+UPDATE Student SET Sage = Sage + 1; -- 全表
+UPDATE Student SET Sage = 22 WHERE Sno = '98030101'; -- 按条件
 UPDATE SC SET Grade = Grade + 5
 WHERE Cno IN (SELECT Cno FROM Course WHERE Cname = '数据库');
 ```
@@ -564,7 +561,7 @@ WHERE Cno IN (SELECT Cno FROM Course WHERE Cname = '数据库');
 ```sql
 DELETE FROM Student WHERE Sno = '98030101';
 DELETE FROM SC WHERE Grade < 60;
-DELETE FROM SC;         -- 删除所有行（表还在）
+DELETE FROM SC; -- 删除所有行（表还在）
 ```
 
 注意与 `DROP TABLE` 的区别：`DELETE` 删**行**，表结构与约束保留；`TRUNCATE` 也是删全部行，但更快且多数 DBMS 不可回滚。
@@ -652,7 +649,7 @@ DROP VIEW CS_Student;
 -- 1
 SELECT Sname, Sage FROM Student WHERE Sdept='CS' AND Sage<22;
 
--- 2  姓名 3 字：刘 + 1 个任意字 + 伟
+-- 2 姓名 3 字：刘 + 1 个任意字 + 伟
 SELECT Sname FROM Student WHERE Sname LIKE '刘_伟';
 
 -- 3
@@ -676,9 +673,9 @@ SELECT Sno FROM SC WHERE Grade IS NULL;
 
 ```sql
 SELECT S.Sname, SC.Grade
-FROM   Student S, SC, Course C
-WHERE  S.Sno = SC.Sno AND SC.Cno = C.Cno
-  AND  C.Cname = '数据库' AND SC.Grade > 90;
+FROM Student S, SC, Course C
+WHERE S.Sno = SC.Sno AND SC.Cno = C.Cno
+ AND C.Cname = '数据库' AND SC.Grade > 90;
 ```
 
 要点：三张表（姓名在 `S`、课程名在 `C`、成绩在 `SC`），两个等值条件把外键对上主键。
@@ -694,7 +691,7 @@ WHERE  S.Sno = SC.Sno AND SC.Cno = C.Cno
 
 ```sql
 SELECT S.Sno, S.Sname, COUNT(SC.Cno) AS 门数
-FROM   Student S LEFT OUTER JOIN SC ON S.Sno = SC.Sno
+FROM Student S LEFT OUTER JOIN SC ON S.Sno = SC.Sno
 GROUP BY S.Sno, S.Sname;
 ```
 
@@ -712,10 +709,10 @@ GROUP BY S.Sno, S.Sname;
 ```sql
 SELECT Sname FROM Student S
 WHERE NOT EXISTS (
-        SELECT * FROM Course C
-        WHERE NOT EXISTS (
-                SELECT * FROM SC
-                WHERE SC.Sno = S.Sno AND SC.Cno = C.Cno));
+ SELECT * FROM Course C
+ WHERE NOT EXISTS (
+ SELECT * FROM SC
+ WHERE SC.Sno = S.Sno AND SC.Cno = C.Cno));
 ```
 
 读法：**不存在一门课，该学生没有选**。这是「全程量词」的标准 SQL 写法。
@@ -801,7 +798,7 @@ GRANT SELECT ON CS_S TO U1;
 
 ```sql
 SELECT Cno, AVG(Grade) AS 平均分
-FROM   SC
+FROM SC
 GROUP BY Cno
 HAVING AVG(Grade) > 80;
 ```
@@ -832,9 +829,9 @@ WHERE Sage > (SELECT MIN(Sage) FROM Student WHERE Sdept='CS')
 
 ```sql
 SELECT S.Sname
-FROM   S, SC, C
-WHERE  S.Sno = SC.Sno AND SC.Cno = C.Cno
-  AND  C.Cname = '数据库' AND S.Ssex = '女';
+FROM S, SC, C
+WHERE S.Sno = SC.Sno AND SC.Cno = C.Cno
+ AND C.Cname = '数据库' AND S.Ssex = '女';
 ```
 
 </details>
